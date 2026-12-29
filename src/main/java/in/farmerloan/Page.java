@@ -1,0 +1,2 @@
+package in.farmerloan;import org.springframework.stereotype.Controller;import org.springframework.web.bind.annotation.GetMapping;
+@Controller public class Page{@GetMapping("/") String home(){return "forward:/index.html";}}

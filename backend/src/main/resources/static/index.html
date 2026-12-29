@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KrishiSetu — Farmer Loan Management System</title>
+  <meta name="description" content="Modern, secure Farmer Loan Management System with Spring Boot, MySQL, EMI calculator, automated reminders, and role-based Farmer & Admin portals." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;"></div>
+
+  <!-- AUTH / LANDING VIEW -->
+  <div id="authView" class="auth-shell">
+    <div class="row g-0 min-vh-100">
+      <!-- Left Hero Panel -->
+      <div class="col-lg-6 auth-hero d-flex flex-column justify-content-between p-4 p-lg-5 text-white">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-mark">
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M7 25C5.5 14 14.5 5 26 5.5C26.5 17 17.5 26 7 25Z" fill="#52B788"/>
+                <path d="M8.5 23.5L22.5 9.5M14 18H19.5M16.5 15.5V10" stroke="#1B4332" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="fw-bold fs-4 lh-1" data-i18n="brand">KrishiSetu</div>
+              <small class="text-mint" data-i18n="tagline">Farmer Loan Management System</small>
+            </div>
+          </div>
+          <span id="healthBadge" class="badge rounded-pill health-pill">Checking API…</span>
+        </div>
+
+        <div class="my-5 py-lg-3">
+          <span class="hero-chip mb-3 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-shield-check"></i> <span data-i18n="heroBadge">Secure Agricultural Fintech</span>
+          </span>
+          <h1 class="display-5 fw-bold mb-3" data-i18n="heroTitle">Simple, Transparent Loans for Every Farmer</h1>
+          <p class="lead opacity-90 mb-4" style="max-width: 520px;" data-i18n="heroDesc">
+            Apply for crop, equipment, irrigation, or dairy loans online. Track approval status, reducing-balance EMI schedules, verified payment receipts, and due-date reminders — all in one place.
+          </p>
+          <div class="row g-3" style="max-width: 540px;">
+            <div class="col-sm-6">
+              <div class="hero-feature">
+                <i class="bi bi-calculator text-mint"></i>
+                <div><strong data-i18n="feat1Title">EMI Calculator</strong><div class="small opacity-75" data-i18n="feat1Sub">Month-wise reducing balance</div></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="hero-feature">
+                <i class="bi bi-lock text-mint"></i>
+                <div><strong data-i18n="feat2Title">BCrypt & RBAC</strong><div class="small opacity-75" data-i18n="feat2Sub">Role-based farmer/admin access</div></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="hero-feature">
+                <i class="bi bi-bell text-mint"></i>
+                <div><strong data-i18n="feat3Title">Smart Reminders</strong><div class="small opacity-75" data-i18n="feat3Sub">Upcoming & overdue alerts</div></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="hero-feature">
+                <i class="bi bi-file-earmark-check text-mint"></i>
+                <div><strong data-i18n="feat4Title">Receipts & Reports</strong><div class="small opacity-75" data-i18n="feat4Sub">CSV export & printable views</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small opacity-75">
+          <span>Spring Boot 3 • MySQL 8 • Bootstrap 5</span>
+          <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" id="authCalcBtn">
+            <i class="bi bi-calculator me-1"></i> <span data-i18n="tryCalc">Try EMI Calculator</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Auth Card Panel -->
+      <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center p-4 p-lg-5 bg-cream">
+        <div class="w-100 d-flex justify-content-end mb-3" style="max-width: 470px;">
+          <button type="button" class="btn btn-sm btn-outline-forest rounded-pill px-3 lang-toggle-btn">
+            <i class="bi bi-translate me-1"></i> <span class="lang-label">हिन्दी</span>
+          </button>
+        </div>
+
+        <div class="card auth-card w-100 border-0 shadow-sm" style="max-width: 470px;">
+          <div class="card-body p-4 p-md-5">
+            <!-- Tabs -->
+            <ul class="nav nav-pills nav-fill auth-tabs mb-4" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tabLogin" type="button" data-i18n="signIn">Sign In</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tabRegister" type="button" data-i18n="register">Farmer Register</button>
+              </li>
+            </ul>
+
+            <div id="authAlert" class="alert d-none py-2 px-3 small" role="alert"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" novalidate>
+              <h2 class="h4 fw-bold text-forest mb-1" data-i18n="loginTitle">Welcome Back</h2>
+              <p class="text-muted small mb-4" data-i18n="loginSubtitle">Sign in with your Farmer or Admin account</p>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-forest" for="loginEmail" data-i18n="email">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com" required autocomplete="email" />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-forest" for="loginPassword" data-i18n="password">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-key"></i></span>
+                  <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
+                  <button class="btn btn-outline-secondary" type="button" id="toggleLoginPwd" aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-forest w-100 py-2 fw-semibold mt-2" id="loginSubmitBtn">
+                <i class="bi bi-box-arrow-in-right me-1"></i> <span data-i18n="signIn">Sign In</span>
+              </button>
+
+              <div class="demo-hint mt-4 p-3 rounded-3 small">
+                <div class="fw-semibold text-forest mb-1"><i class="bi bi-info-circle me-1"></i> Demo Accounts (when enabled)</div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <button type="button" class="btn btn-sm btn-soft-forest flex-fill" id="fillFarmerDemo">Fill Farmer Email</button>
+                  <button type="button" class="btn btn-sm btn-soft-forest flex-fill" id="fillAdminDemo">Fill Admin Email</button>
+                </div>
+                <div class="text-muted mt-2" style="font-size: 11.5px;">Passwords are configured in <code>application.properties</code> / <code>application-local.properties</code>.</div>
+              </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="d-none" novalidate>
+              <h2 class="h4 fw-bold text-forest mb-1" data-i18n="registerTitle">Create Farmer Account</h2>
+              <p class="text-muted small mb-3" data-i18n="registerSubtitle">Register securely in under a minute</p>
+
+              <div class="row g-2">
+                <div class="col-12">
+                  <label class="form-label fw-semibold small text-forest" for="regName">Full Name *</label>
+                  <input type="text" class="form-control" id="regName" placeholder="e.g. Ramesh Kumar" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small text-forest" for="regPhone">Mobile (10 digits) *</label>
+                  <input type="tel" class="form-control" id="regPhone" placeholder="9876543210" maxlength="10" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small text-forest" for="regEmail">Email *</label>
+                  <input type="email" class="form-control" id="regEmail" placeholder="farmer@email.com" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold small text-forest" for="regVillage">Village</label>
+                  <input type="text" class="form-control" id="regVillage" placeholder="Village" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold small text-forest" for="regDistrict">District</label>
+                  <input type="text" class="form-control" id="regDistrict" placeholder="District" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold small text-forest" for="regState">State</label>
+                  <input type="text" class="form-control" id="regState" placeholder="State" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small text-forest" for="regPassword">Password *</label>
+                  <input type="password" class="form-control" id="regPassword" placeholder="Min 8 chars" minlength="8" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small text-forest" for="regConfirm">Confirm Password *</label>
+                  <input type="password" class="form-control" id="regConfirm" placeholder="Repeat password" minlength="8" required />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-forest w-100 py-2 fw-semibold mt-3" id="regSubmitBtn">
+                <i class="bi bi-person-plus me-1"></i> <span data-i18n="createAccount">Create Account</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED APPLICATION SHELL -->
+  <div id="appView" class="app-shell d-none">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar d-flex flex-column">
+      <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="brand-mark sm">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M7 25C5.5 14 14.5 5 26 5.5C26.5 17 17.5 26 7 25Z" fill="#52B788"/>
+              <path d="M8.5 23.5L22.5 9.5M14 18H19.5M16.5 15.5V10" stroke="#1B4332" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="fw-bold text-white lh-1" data-i18n="brand">KrishiSetu</div>
+            <small id="sidebarRoleLabel" class="text-mint fw-semibold" style="font-size: 10px; letter-spacing: .08em;">PORTAL</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm text-white d-lg-none" id="closeSidebarBtn" aria-label="Close menu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="nav flex-column flex-grow-1 px-2 py-2 gap-1"></nav>
+
+      <div class="p-3 border-top border-white border-opacity-10">
+        <div class="user-mini d-flex align-items-center gap-2 mb-2 px-2 py-2 rounded-3">
+          <div id="userAvatar" class="avatar-circle">F</div>
+          <div class="overflow-hidden">
+            <div id="sidebarUserName" class="text-white small fw-semibold text-truncate">—</div>
+            <div id="sidebarUserEmail" class="text-white-50 text-truncate" style="font-size: 11px;">—</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger-soft w-100 btn-sm fw-semibold" id="logoutBtn">
+          <i class="bi bi-box-arrow-right me-1"></i> <span data-i18n="logout">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main flex-grow-1 d-flex flex-column min-vh-100">
+      <!-- Top Bar -->
+      <header class="topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-outline-forest d-lg-none" id="openSidebarBtn" aria-label="Open menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="h5 fw-bold text-forest mb-0">Dashboard</h1>
+            <small id="pageSubtitle" class="text-muted d-none d-sm-block">KrishiSetu Farmer Loan Management System</small>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-outline-forest rounded-pill px-3 lang-toggle-btn">
+            <i class="bi bi-translate me-1"></i> <span class="lang-label">हिन्दी</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-soft-forest rounded-pill position-relative px-3" id="topBellBtn">
+            <i class="bi bi-bell-fill"></i>
+            <span class="d-none d-md-inline ms-1" data-i18n="notifications">Alerts</span>
+            <span id="topBellBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content -->
+      <main id="pageContent" class="p-3 p-lg-4 flex-grow-1"></main>
+
+      <footer class="px-4 py-2 text-muted small border-top bg-white d-flex justify-content-between flex-wrap gap-2">
+        <span>KrishiSetu — Agricultural Fintech Platform</span>
+        <span id="footerStatus">Connected to Spring Boot REST API</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- GENERIC REUSABLE MODAL -->
+  <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-forest text-white">
+          <h5 class="modal-title fw-bold" id="appModalTitle">Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body bg-cream" id="appModalBody"></div>
+        <div class="modal-footer bg-white" id="appModalFooter">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STANDALONE EMI CALCULATOR MODAL (from Login Screen) -->
+  <div class="modal fade" id="calcModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-forest text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-calculator me-2"></i>Reducing-Balance EMI Calculator</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body bg-cream" id="calcModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

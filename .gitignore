@@ -1,0 +1,41 @@
+# Build outputs
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.pid
+
+# Local secrets & environment configuration
+backend/src/main/resources/application-local.properties
+backend/application-local.properties
+.env
+*.env
+*.key
+*.pem
+*.p12
+
+# Uploaded farmer documents (sensitive data)
+uploads/
+backend/uploads/
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary exports
+exports/
+*.tmp
+backend/src/main/resources/application.properties
+src/main/resources/application.properties
+error.txt
