@@ -5,6 +5,7 @@
 const Api = (() => {
   const TOKEN_KEY = "krishisetu_token";
   const USER_KEY = "krishisetu_user";
+  const API_BASE_URL = "https://krishisetu-backend-sjzg.onrender.com";
 
   function getToken() {
     return localStorage.getItem(TOKEN_KEY) || "";
@@ -50,7 +51,7 @@ const Api = (() => {
 
     let res;
     try {
-      res = await fetch(path, opts);
+      res = await fetch(`${API_BASE_URL}${path}`, opts);
     } catch {
       throw new Error("Cannot reach backend server. Ensure Spring Boot is running on this host.");
     }
