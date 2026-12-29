@@ -3,9 +3,6 @@ package com.krishisetu.backend.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.krishisetu.backend.dto.ApiResponse;
-import com.krishisetu.backend.properties.AppProperties;
-import com.krishisetu.backend.security.TokenAuthenticationFilter;
-
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
