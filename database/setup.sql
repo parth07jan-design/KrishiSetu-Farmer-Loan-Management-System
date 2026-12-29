@@ -3,12 +3,7 @@
 -- MySQL 8 Database Schema (Idempotent Setup)
 -- Charset: utf8mb4 (Full Hindi Devanagari + Emoji support)
 -- =============================================================================
-
-CREATE DATABASE IF NOT EXISTS farmer_loan_db
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE farmer_loan_db;
+USE defaultdb;
 
 -- 1. USERS (Authentication & RBAC)
 CREATE TABLE IF NOT EXISTS users (
