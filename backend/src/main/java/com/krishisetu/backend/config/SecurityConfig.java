@@ -3,6 +3,7 @@ package com.krishisetu.backend.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.krishisetu.backend.dto.ApiResponse;
+
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
@@ -18,12 +19,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -32,16 +32,13 @@ import java.util.List;
 public class SecurityConfig {
 
     private final TokenAuthenticationFilter tokenFilter;
-    private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
 
     public SecurityConfig(
             TokenAuthenticationFilter tokenFilter,
-            AppProperties appProperties,
             ObjectMapper objectMapper) {
 
         this.tokenFilter = tokenFilter;
-        this.appProperties = appProperties;
         this.objectMapper = objectMapper;
     }
 
@@ -51,12 +48,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http)
+            throws Exception {
 
         http
             .csrf(AbstractHttpConfigurer::disable)
 
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .cors(cors ->
+                cors.configurationSource(corsConfigurationSource())
+            )
 
             .sessionManagement(sm ->
                 sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -93,13 +93,17 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                 .requestMatchers(
                     HttpMethod.GET,
                     "/", "/index.html", "/favicon.ico",
                     "/css/**", "/js/**", "/images/**", "/assets/**"
                 ).permitAll()
 
-                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                .requestMatchers(
+                    HttpMethod.GET, "/api/health"
+                ).permitAll()
 
                 .requestMatchers(
                     "/api/auth/register",
@@ -117,13 +121,16 @@ public class SecurityConfig {
                     "/api/emi/calculate"
                 ).permitAll()
 
-                .requestMatchers("/api/payments/checkout/**").permitAll()
+                .requestMatchers(
+                    "/api/payments/checkout/**"
+                ).permitAll()
 
                 .requestMatchers(
                     "/api/payments/razorpay/browser-verify"
                 ).permitAll()
 
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**")
+                    .hasRole("ADMIN")
 
                 .requestMatchers("/api/farmer/**")
                     .hasAnyRole("FARMER", "ADMIN")
@@ -144,21 +151,9 @@ public class SecurityConfig {
 
         CorsConfiguration cfg = new CorsConfiguration();
 
-        List<String> origins = new ArrayList<>(
-            Arrays.stream(
-                appProperties.getCors().getAllowedOrigins().split(",")
-            )
-            .map(String::trim)
-            .filter(s -> !s.isEmpty())
-            .toList()
-        );
-
-        // Allow deployed Vercel frontend
-        origins.add(
+        cfg.setAllowedOrigins(List.of(
             "https://krishisetu-farmer-loan-management-s.vercel.app"
-        );
-
-        cfg.setAllowedOrigins(origins.stream().distinct().toList());
+        ));
 
         cfg.setAllowedMethods(List.of(
             "GET",
@@ -169,13 +164,11 @@ public class SecurityConfig {
             "OPTIONS"
         ));
 
-        cfg.setAllowedHeaders(List.of(
-            "Authorization",
-            "Content-Type",
-            "Accept"
-        ));
+        cfg.setAllowedHeaders(List.of("*"));
 
         cfg.setAllowCredentials(false);
+
+        cfg.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
             new UrlBasedCorsConfigurationSource();
